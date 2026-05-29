@@ -1,0 +1,4 @@
+speed: 0.2
+turn_speed: 1.0
+speed_limit: 1.5
+turn_limit: 3.0

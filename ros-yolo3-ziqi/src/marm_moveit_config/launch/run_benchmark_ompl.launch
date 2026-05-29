@@ -1,0 +1,13 @@
+<launch>
+
+  <arg name="cfg" default="" />
+
+  <include file="$(find marm_moveit_config)/launch/planning_context.launch" />
+
+  <node name="moveit_benchmarks"
+        pkg="moveit_ros_benchmarks"
+        type="moveit_run_benchmark"
+        respawn="false" output="screen"
+        args="$(arg cfg)" />
+
+</launch>

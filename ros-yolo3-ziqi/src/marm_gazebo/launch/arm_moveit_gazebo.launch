@@ -1,0 +1,9 @@
+<launch>
+
+  <include file="$(find marm_gazebo)/launch/arm_gazebo_control.launch" />
+
+  <include file="$(find marm_moveit_config)/launch/demo.launch">
+    <arg name="pipeline" value="ompl" />
+  </include>
+
+</launch>

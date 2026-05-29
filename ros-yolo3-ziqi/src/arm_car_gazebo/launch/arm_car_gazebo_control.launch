@@ -1,0 +1,13 @@
+<launch>
+
+  <include file="$(find arm_car_gazebo)/launch/arm_car_world.launch" />
+
+  <include file="$(find arm_car_gazebo)/launch/arm_car_gazebo_controller.launch" />
+
+  <rosparam command="load" file="$(find arm_car_gazebo)/config/ros.yaml" />
+
+  <include file="$(find darknet_ros)/launch/darknet_ros.launch" />
+
+  <node name="arm_listener_yolo" pkg="arm_car_gazebo" type="arm_listener_yolo.py" output="screen" />
+
+</launch>

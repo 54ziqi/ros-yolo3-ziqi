@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+<robot name="arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="M_PI" value="3.1415926535897931" />
+
+    <xacro:property name="arm_base_radius" value="0.04" />
+    <xacro:property name="arm_base_length" value="0.02" />
+    <xacro:property name="arm_base_mass" value="0.8" />
+
+    <xacro:property name="link1_length" value="0.06" />
+    <xacro:property name="link1_radius" value="0.015" />
+    <xacro:property name="link1_mass" value="0.4" />
+
+    <xacro:property name="link2_length" value="0.10" />
+    <xacro:property name="link2_radius" value="0.0125" />
+    <xacro:property name="link2_mass" value="0.3" />
+
+    <xacro:property name="link3_length" value="0.08" />
+    <xacro:property name="link3_radius" value="0.01" />
+    <xacro:property name="link3_mass" value="0.2" />
+
+    <xacro:property name="arm_plate_size_x" value="0.04" />
+    <xacro:property name="arm_plate_size_y" value="0.04" />
+    <xacro:property name="arm_plate_size_z" value="0.005" />
+    <xacro:property name="arm_plate_mass" value="0.1" />
+
+    <xacro:property name="joint1_lower" value="${-M_PI}" />
+    <xacro:property name="joint1_upper" value="${M_PI}" />
+    <xacro:property name="joint2_lower" value="${-M_PI/2}" />
+    <xacro:property name="joint2_upper" value="${M_PI/2}" />
+    <xacro:property name="joint3_lower" value="${-M_PI/2}" />
+    <xacro:property name="joint3_upper" value="${M_PI/2}" />
+    <xacro:property name="arm_plate_lower" value="0" />
+    <xacro:property name="arm_plate_upper" value="0.05" />
+
+    <xacro:property name="effort_limit" value="30.0" />
+    <xacro:property name="velocity_limit" value="1.0" />
+
+    <material name="Grey">
+        <color rgba="0.5 0.5 0.5 1" />
+    </material>
+    <material name="DarkGrey">
+        <color rgba="0.3 0.3 0.3 1" />
+    </material>
+    <material name="Orange">
+        <color rgba="1 0.5 0 1" />
+    </material>
+    <material name="Blue">
+        <color rgba="0 0 1 1" />
+    </material>
+
+    <xacro:macro name="cylinder_inertial" params="m r l">
+        <inertial>
+            <mass value="${m}" />
+            <inertia ixx="${m*(3*r*r+l*l)/12}" ixy="0" ixz="0"
+                     iyy="${m*(3*r*r+l*l)/12}" iyz="0"
+                     izz="${m*r*r/2}" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="box_inertial" params="m x y z">
+        <inertial>
+            <mass value="${m}" />
+            <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+                     iyy="${m*(x*x+z*z)/12}" iyz="0"
+                     izz="${m*(x*x+y*y)/12}" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="transmission_block" params="joint_name">
+        <transmission name="${joint_name}_trans">
+            <type>transmission_interface/SimpleTransmission</type>
+            <joint name="${joint_name}">
+                <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+            </joint>
+            <actuator name="${joint_name}_motor">
+                <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+                <mechanicalReduction>1</mechanicalReduction>
+            </actuator>
+        </transmission>
+    </xacro:macro>
+
+    <xacro:macro name="arm_3dof" params="parent">
+
+        <joint name="arm_base_joint" type="fixed">
+            <origin xyz="0 0 ${arm_base_length/2}" rpy="0 0 0" />
+            <parent link="${parent}" />
+            <child link="arm_base_link" />
+        </joint>
+
+        <link name="arm_base_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${arm_base_radius}" length="${arm_base_length}" />
+                </geometry>
+                <material name="DarkGrey" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${arm_base_radius}" length="${arm_base_length}" />
+                </geometry>
+            </collision>
+            <xacro:cylinder_inertial m="${arm_base_mass}" r="${arm_base_radius}" l="${arm_base_length}" />
+        </link>
+
+        <link name="link1">
+            <visual>
+                <origin xyz="0 0 ${link1_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link1_radius}" length="${link1_length}" />
+                </geometry>
+                <material name="Orange" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 ${link1_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link1_radius}" length="${link1_length}" />
+                </geometry>
+            </collision>
+            <xacro:cylinder_inertial m="${link1_mass}" r="${link1_radius}" l="${link1_length}" />
+        </link>
+
+        <joint name="joint1" type="revolute">
+            <origin xyz="0 0 ${arm_base_length/2}" rpy="0 0 0" />
+            <parent link="arm_base_link" />
+            <child link="link1" />
+            <axis xyz="0 0 1" />
+            <limit lower="${joint1_lower}" upper="${joint1_upper}" effort="${effort_limit}" velocity="${velocity_limit}" />
+            <dynamics damping="0.5" friction="0.1" />
+        </joint>
+
+        <xacro:transmission_block joint_name="joint1" />
+
+        <link name="link2">
+            <visual>
+                <origin xyz="0 0 ${link2_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link2_radius}" length="${link2_length}" />
+                </geometry>
+                <material name="Grey" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 ${link2_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link2_radius}" length="${link2_length}" />
+                </geometry>
+            </collision>
+            <xacro:cylinder_inertial m="${link2_mass}" r="${link2_radius}" l="${link2_length}" />
+        </link>
+
+        <joint name="joint2" type="revolute">
+            <origin xyz="0 0 ${link1_length}" rpy="0 0 0" />
+            <parent link="link1" />
+            <child link="link2" />
+            <axis xyz="0 1 0" />
+            <limit lower="${joint2_lower}" upper="${joint2_upper}" effort="${effort_limit}" velocity="${velocity_limit}" />
+            <dynamics damping="0.5" friction="0.1" />
+        </joint>
+
+        <xacro:transmission_block joint_name="joint2" />
+
+        <link name="link3">
+            <visual>
+                <origin xyz="0 0 ${link3_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link3_radius}" length="${link3_length}" />
+                </geometry>
+                <material name="Orange" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 ${link3_length/2}" rpy="0 0 0" />
+                <geometry>
+                    <cylinder radius="${link3_radius}" length="${link3_length}" />
+                </geometry>
+            </collision>
+            <xacro:cylinder_inertial m="${link3_mass}" r="${link3_radius}" l="${link3_length}" />
+        </link>
+
+        <joint name="joint3" type="revolute">
+            <origin xyz="0 0 ${link2_length}" rpy="0 0 0" />
+            <parent link="link2" />
+            <child link="link3" />
+            <axis xyz="0 1 0" />
+            <limit lower="${joint3_lower}" upper="${joint3_upper}" effort="${effort_limit}" velocity="${velocity_limit}" />
+            <dynamics damping="0.5" friction="0.1" />
+        </joint>
+
+        <xacro:transmission_block joint_name="joint3" />
+
+        <link name="arm_plate_link">
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <box size="${arm_plate_size_x} ${arm_plate_size_y} ${arm_plate_size_z}" />
+                </geometry>
+                <material name="Blue" />
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+                <geometry>
+                    <box size="${arm_plate_size_x} ${arm_plate_size_y} ${arm_plate_size_z}" />
+                </geometry>
+            </collision>
+            <xacro:box_inertial m="${arm_plate_mass}" x="${arm_plate_size_x}" y="${arm_plate_size_y}" z="${arm_plate_size_z}" />
+        </link>
+
+        <joint name="arm_plate_joint" type="prismatic">
+            <origin xyz="0 0 ${link3_length}" rpy="0 0 0" />
+            <parent link="link3" />
+            <child link="arm_plate_link" />
+            <axis xyz="0 0 1" />
+            <limit lower="${arm_plate_lower}" upper="${arm_plate_upper}" effort="${effort_limit}" velocity="${velocity_limit}" />
+            <dynamics damping="0.5" friction="0.1" />
+        </joint>
+
+        <xacro:transmission_block joint_name="arm_plate_joint" />
+
+        <gazebo reference="arm_base_link">
+            <material>Gazebo/DarkGrey</material>
+        </gazebo>
+        <gazebo reference="link1">
+            <material>Gazebo/Orange</material>
+        </gazebo>
+        <gazebo reference="link2">
+            <material>Gazebo/Grey</material>
+        </gazebo>
+        <gazebo reference="link3">
+            <material>Gazebo/Orange</material>
+        </gazebo>
+        <gazebo reference="arm_plate_link">
+            <material>Gazebo/Blue</material>
+        </gazebo>
+
+        <gazebo>
+            <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+                <robotNamespace>/arm</robotNamespace>
+                <robotSimType>gazebo_ros_control/DefaultRobotHWSim</robotSimType>
+            </plugin>
+        </gazebo>
+
+    </xacro:macro>
+</robot>

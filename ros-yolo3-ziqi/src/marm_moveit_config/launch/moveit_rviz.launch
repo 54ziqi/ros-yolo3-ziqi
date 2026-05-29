@@ -1,0 +1,9 @@
+<launch>
+
+  <arg name="debug" default="false" />
+  <arg name="config" default="false" />
+
+  <node name="rviz" pkg="rviz" type="rviz" respawn="false" output="screen"
+        args="-d $(find marm_moveit_config)/launch/moveit.rviz" />
+
+</launch>

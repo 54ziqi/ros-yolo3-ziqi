@@ -1,0 +1,13 @@
+<launch>
+
+  <rosparam file="$(find arm_car_gazebo)/config/arm_car_gazebo_control.yaml" command="load" />
+
+  <node name="controller_spawner" pkg="controller_manager" type="spawner"
+        args="arm/joint_state_controller
+              arm/joint1_position_controller
+              arm/joint2_position_controller
+              arm/joint3_position_controller
+              arm/arm_controller"
+        output="screen" />
+
+</launch>

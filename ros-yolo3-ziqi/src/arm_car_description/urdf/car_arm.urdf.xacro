@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<robot name="arm_car" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find arm_car_description)/urdf/car.urdf.xacro" />
+    <xacro:include filename="$(find arm_car_description)/urdf/camera.xacro" />
+    <xacro:include filename="$(find arm_car_description)/urdf/arm.xacro" />
+
+    <material name="Black">
+        <color rgba="0 0 0 1" />
+    </material>
+    <material name="White">
+        <color rgba="1 1 1 1" />
+    </material>
+    <material name="Blue">
+        <color rgba="0 0 1 1" />
+    </material>
+    <material name="Red">
+        <color rgba="1 0 0 1" />
+    </material>
+    <material name="Yellow">
+        <color rgba="1 1 0 1" />
+    </material>
+
+    <xacro:mrobot_body />
+
+    <xacro:usb_camera parent="plate_1_link" />
+
+    <xacro:arm_3dof parent="arm_standoff_link" />
+
+</robot>

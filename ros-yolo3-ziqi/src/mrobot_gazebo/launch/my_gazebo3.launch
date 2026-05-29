@@ -1,0 +1,28 @@
+<launch>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find mrobot_gazebo)/worlds/playground.world" />
+    <arg name="paused" value="false" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui" value="true" />
+    <arg name="headless" value="false" />
+    <arg name="debug" value="false" />
+  </include>
+
+  <param name="robot_description"
+         command="$(find xacro)/xacro --inorder '$(find mrobot_gazebo)/urdf/my_gazebo_robot_car.urdf.xacro'" />
+
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
+  <node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model mrobot -param robot_description" />
+
+  <rosparam command="load" file="$(find mrobot_gazebo)/config/ros.yaml" />
+
+  <include file="$(find darknet_ros)/launch/darknet_ros.launch" />
+
+  <node name="listener_yolo" pkg="mrobot_gazebo" type="listener_yolo.py" output="screen" />
+
+</launch>

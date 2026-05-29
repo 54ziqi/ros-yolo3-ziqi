@@ -1,0 +1,32 @@
+<launch>
+
+  <arg name="debug" default="false" />
+  <arg name="pipeline" default="ompl" />
+
+  <include file="$(find marm_moveit_config)/launch/planning_context.launch" />
+
+  <rosparam command="load" file="$(find marm_moveit_config)/config/ompl_planning.yaml" />
+
+  <param name="planning_scene_monitor/publish_planning_scene" value="true" />
+  <param name="planning_scene_monitor/publish_geometry_updates" value="true" />
+  <param name="planning_scene_monitor/publish_state_updates" value="true" />
+  <param name="planning_scene_monitor/publish_transforms_updates" value="true" />
+
+  <param name="capabilities" value="" />
+  <param name="disable_capabilities" value="" />
+
+  <node pkg="moveit_ros_move_group" type="move_group" name="move_group" respawn="false" output="screen">
+    <param name="allow_trajectory_execution" value="true" />
+    <param name="max_safe_path_cost" value="1" />
+    <param name="jiggle_fraction" value="0.05" />
+    <param name="planning_pipeline" value="$(arg pipeline)" />
+    <param name="planning_attempts" value="10" />
+    <param name="planning_time" value="5.0" />
+
+    <rosparam command="load" file="$(find marm_moveit_config)/config/kinematics.yaml" />
+
+    <rosparam command="load" file="$(find marm_moveit_config)/config/controllers.yaml" />
+    <rosparam command="load" file="$(find marm_moveit_config)/config/fake_controllers.yaml" />
+  </node>
+
+</launch>

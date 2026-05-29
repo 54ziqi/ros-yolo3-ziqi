@@ -1,0 +1,18 @@
+<launch>
+
+  <include file="$(find marm_gazebo)/launch/arm_world.launch" />
+
+  <rosparam file="$(find marm_gazebo)/config/arm_gazebo_control.yaml" command="load" />
+
+  <node name="controller_spawner" pkg="controller_manager" type="spawner"
+        args="arm/joint_state_controller
+              arm/joint1_position_controller
+              arm/joint2_position_controller
+              arm/joint3_position_controller
+              arm/joint4_position_controller
+              arm/joint5_position_controller
+              arm/joint6_position_controller
+              arm/arm_controller"
+        output="screen" />
+
+</launch>

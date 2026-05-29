@@ -1,0 +1,21 @@
+<launch>
+
+  <arg name="load_robot_description" default="true" />
+
+  <group if="$(arg load_robot_description)">
+    <param name="robot_description"
+           command="$(find xacro)/xacro --inorder '$(find marm_description)/urdf/arm.xacro'" />
+  </group>
+
+  <param name="robot_description_semantic"
+         textfile="$(find marm_moveit_config)/config/arm.srdf" />
+
+  <group if="$(arg load_robot_description)">
+    <param name="robot_description_kinematics"
+           textfile="$(find marm_moveit_config)/config/kinematics.yaml" />
+  </group>
+
+  <param name="robot_description_planning"
+         textfile="$(find marm_moveit_config)/config/joint_limits.yaml" />
+
+</launch>

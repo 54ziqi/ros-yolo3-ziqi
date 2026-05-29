@@ -1,0 +1,13 @@
+<launch>
+
+  <arg name="moveit_warehouse_database_path" default="$(find marm_moveit_config)/default_warehouse_mongo_db" />
+
+  <node name="mongo_wrapper" pkg="warehouse_ros_mongo" type="mongo_wrapper_ros.py"
+        respawn="true" output="screen">
+    <param name="warehouse_plugin" value="warehouse_ros_mongo::MongoDatabaseConnection" />
+    <param name="warehouse_host" value="localhost" />
+    <param name="warehouse_port" value="33829" />
+    <param name="warehouse_db_name" value="moveit_warehouse" />
+  </node>
+
+</launch>
